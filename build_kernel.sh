@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-RDIR=$(pwd)
+RDIR="$(pwd)"
 
 # Export toolchain paths
 export BUILD_CROSS_COMPILE="${RDIR}/toolchains/arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-"
@@ -13,20 +14,20 @@ export ARCH=arm64
 export PLATFORM_VERSION=12
 export ANDROID_MAJOR_VERSION=s
 
-ARGS="
-CC=${BUILD_CC}
-CROSS_COMPILE=${BUILD_CROSS_COMPILE}
-CLANG_TRIPLE=aarch64-linux-gnu-
-ARCH=arm64
-"
+ARGS=(
+  "CC=${BUILD_CC}"
+  "CROSS_COMPILE=${BUILD_CROSS_COMPILE}"
+  "CLANG_TRIPLE=aarch64-linux-gnu-"
+  "ARCH=arm64"
+)
 
 mkdir -p out
 
-make -C $(pwd) O=$(pwd)/out ${ARGS} clean
-make -C $(pwd) O=$(pwd)/out ${ARGS} mrproper
-make -C $(pwd) O=$(pwd)/out ${ARGS} a04e_defconfig
-make -C $(pwd) O=$(pwd)/out ${ARGS} olddefconfig
-make -C $(pwd) O=$(pwd)/out ${ARGS} -j$(nproc)
+make -C "$RDIR" O="$RDIR/out" "${ARGS[@]}" clean
+make -C "$RDIR" O="$RDIR/out" "${ARGS[@]}" mrproper
+make -C "$RDIR" O="$RDIR/out" "${ARGS[@]}" a04e_defconfig
+make -C "$RDIR" O="$RDIR/out" "${ARGS[@]}" olddefconfig
+make -C "$RDIR" O="$RDIR/out" "${ARGS[@]}" -j"$(nproc)"
 
 mkdir -p modules
 find . -name "*.ko" -exec cp {} modules/ \;

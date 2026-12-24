@@ -45,20 +45,18 @@ jobs:
           export TERM=xterm
           ./build_kernel.sh
 
+      - name: Copy kernel image to repository root
+        run: |
+          test -f out/arch/arm64/boot/Image
+          cp out/arch/arm64/boot/Image .
+
       - name: List output files
         run: |
-          echo "=== out/arch/arm64/boot ==="
-          ls -la out/arch/arm64/boot/ 2>/dev/null || true
-          echo "=== arch/arm64/boot ==="
-          ls -la arch/arm64/boot/ 2>/dev/null || true
-          echo "=== find Image* ==="
-          find . -name "Image*" -not -path "./.git/*" 2>/dev/null || true
+          ls -lh Image
 
       - name: Upload kernel image
         uses: actions/upload-artifact@v4
         with:
           name: kernel-output
-          path: |
-            out/arch/arm64/boot/Image*
-            arch/arm64/boot/Image*
+          path: Image
           if-no-files-found: error
