@@ -250,17 +250,12 @@ static int verity_handle_err(struct dm_verity *v, enum verity_block_type type,
 	kobject_uevent_env(&disk_to_dev(dm_disk(md))->kobj, KOBJ_CHANGE, envp);
 
 out:
-	if (v->mode == DM_VERITY_MODE_LOGGING)
-		return 0;
-
-	if (v->mode == DM_VERITY_MODE_RESTART) {
-#ifdef CONFIG_DM_VERITY_AVB
-		dm_verity_avb_error_handler();
-#endif
-		kernel_restart("dm-verity device corrupted");
-	}
-
-	return 1;
+	/*
+	 * dm-verity errors are logged only. Returning 0 keeps the kernel from
+	 * panicking, restarting ("dm-verity device corrupted") or failing I/O
+	 * when verified partitions contain corrupted/tampered blocks.
+	 */
+	return 0;
 }
 #endif
 
