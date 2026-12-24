@@ -17,9 +17,13 @@ jobs:
             clang lld llvm gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
             libncurses-dev
 
+      - name: Fix toolchain permissions
+        run: |
+          chmod -R +x toolchains/
+          chmod +x build_kernel.sh
+
       - name: Build kernel
         run: |
-          chmod +x build_kernel.sh
           ./build_kernel.sh
 
       - name: Upload kernel image
