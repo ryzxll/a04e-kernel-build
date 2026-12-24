@@ -311,7 +311,7 @@ int verity_handle_err_hex_debug(struct dm_verity *v, enum verity_block_type type
         DMERR("%s: %s block : Unknown block type", v->data_dev->name, type_str);
     }
 
-// panic("dmv corrupt");
+    // panic("dmv corrupt"); // disabled: corrupted dm-verity data should not panic the kernel
 
     if (v->corrupted_errs == DM_VERITY_MAX_CORRUPTED_ERRS)
         DMERR("%s: reached maximum errors", v->data_dev->name);

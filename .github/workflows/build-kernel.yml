@@ -6,59 +6,72 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
+
     steps:
       - name: Checkout kernel source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: recursive
 
       - name: Install dependencies
         run: |
-          sudo apt update
-          sudo apt install -y git bc bison flex libssl-dev make python3 cpio zip \
-            clang lld llvm gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
-            libncurses-dev
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ca-certificates cpio curl file flex gzip \
+            libssl-dev libncurses-dev python3 tar xz-utils zip unzip
 
       - name: Download Clang toolchain
         run: |
-          mkdir -p toolchains
-          cd toolchains
-          rm -rf clang-r383902
-          curl -LO https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902.tar.gz
-          mkdir clang-r383902
-          tar -xzf clang-r383902.tar.gz -C clang-r383902
-          chmod -R +x clang-r383902/
+          rm -rf toolchains
+          mkdir -p toolchains/clang-r383902
+          curl -fL --retry 3 -o /tmp/clang-r383902.tar.gz \
+            "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902.tar.gz"
+          tar -xzf /tmp/clang-r383902.tar.gz -C toolchains/clang-r383902
+          rm -f /tmp/clang-r383902.tar.gz
+          chmod -R +x toolchains/clang-r383902
 
       - name: Download ARM GCC toolchain
         run: |
+          mkdir -p toolchains
           cd toolchains
           rm -rf arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu
-          curl -LO https://developer.arm.com/-/media/Files/downloads/gnu/14.2.rel1/binrel/arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
-          tar -xJf arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
+          curl -fL --retry 3 -o /tmp/arm-gcc.tar.xz \
+            "https://developer.arm.com/-/media/Files/downloads/gnu/14.2.rel1/binrel/arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu.tar.xz"
+          tar -xJf /tmp/arm-gcc.tar.xz
+          rm -f /tmp/arm-gcc.tar.xz
 
       - name: Fix permissions
         run: |
           chmod -R +x toolchains/
           chmod +x build_kernel.sh
           chmod +x scripts/*.sh
+          chmod +x AIK-Linux/*.sh AIK-Linux/bin/linux/x86_64/*
 
-      - name: Build kernel
+      - name: Build kernel and boot.img
         run: |
           export TERM=xterm
-          ./build_kernel.sh
+          bash build_kernel.sh
 
       - name: List output files
+        if: always()
         run: |
+          echo "=== build ==="
+          ls -la build/ 2>/dev/null || true
           echo "=== out/arch/arm64/boot ==="
           ls -la out/arch/arm64/boot/ 2>/dev/null || true
-          echo "=== arch/arm64/boot ==="
-          ls -la arch/arm64/boot/ 2>/dev/null || true
           echo "=== find Image* ==="
-          find . -name "Image*" -not -path "./.git/*" 2>/dev/null || true
+          find out -maxdepth 5 -name "Image*" 2>/dev/null || true
 
-      - name: Upload kernel image
+      - name: Upload boot.img and kernel
         uses: actions/upload-artifact@v4
         with:
-          name: kernel-output
+          name: a04e-kernel-bootimg
           path: |
-            out/arch/arm64/boot/Image*
-            arch/arm64/boot/Image*
+            build/boot.img
+            build/*.tar
+            out/arch/arm64/boot/Image.gz
+            out/arch/arm64/boot/Image
           if-no-files-found: error
+          retention-days: 14
