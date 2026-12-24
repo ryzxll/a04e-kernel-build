@@ -27,10 +27,11 @@ jobs:
           tar -xzf clang-r383902.tar.gz -C clang-r383902
           chmod -R +x clang-r383902/
 
-      - name: Fix toolchain permissions
+      - name: Fix toolchain and script permissions
         run: |
           chmod -R +x toolchains/
           chmod +x build_kernel.sh
+          chmod +x scripts/*.sh
 
       - name: Build kernel
         run: |
