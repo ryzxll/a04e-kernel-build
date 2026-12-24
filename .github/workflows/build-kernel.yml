@@ -43,6 +43,22 @@ jobs:
       - name: Build kernel
         run: |
           export TERM=xterm
-          export CROSS_COMPILE=$PWD/toolchains/arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-
-          export PATH=$PWD/toolchains/clang-r383902/bin:$PATH
           ./build_kernel.sh
+
+      - name: List output files
+        run: |
+          echo "=== out/arch/arm64/boot ==="
+          ls -la out/arch/arm64/boot/ 2>/dev/null || true
+          echo "=== arch/arm64/boot ==="
+          ls -la arch/arm64/boot/ 2>/dev/null || true
+          echo "=== find Image* ==="
+          find . -name "Image*" -not -path "./.git/*" 2>/dev/null || true
+
+      - name: Upload kernel image
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-output
+          path: |
+            out/arch/arm64/boot/Image*
+            arch/arm64/boot/Image*
+          if-no-files-found: error
