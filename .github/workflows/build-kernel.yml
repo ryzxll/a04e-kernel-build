@@ -17,6 +17,15 @@ jobs:
             clang lld llvm gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
             libncurses-dev
 
+      - name: Download Clang toolchain
+        run: |
+          mkdir -p toolchains
+          cd toolchains
+          curl -LO https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902.tar.gz
+          mkdir clang-r383902
+          tar -xzf clang-r383902.tar.gz -C clang-r383902
+          chmod -R +x clang-r383902/
+
       - name: Fix toolchain permissions
         run: |
           chmod -R +x toolchains/
