@@ -21,6 +21,7 @@ jobs:
         run: |
           mkdir -p toolchains
           cd toolchains
+          rm -rf clang-r383902
           curl -LO https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902.tar.gz
           mkdir clang-r383902
           tar -xzf clang-r383902.tar.gz -C clang-r383902
