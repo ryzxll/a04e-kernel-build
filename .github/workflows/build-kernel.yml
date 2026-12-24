@@ -27,7 +27,14 @@ jobs:
           tar -xzf clang-r383902.tar.gz -C clang-r383902
           chmod -R +x clang-r383902/
 
-      - name: Fix toolchain and script permissions
+      - name: Download ARM GCC toolchain
+        run: |
+          cd toolchains
+          rm -rf arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu
+          curl -LO https://developer.arm.com/-/media/Files/downloads/gnu/14.2.rel1/binrel/arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
+          tar -xJf arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
+
+      - name: Fix permissions
         run: |
           chmod -R +x toolchains/
           chmod +x build_kernel.sh
@@ -35,10 +42,7 @@ jobs:
 
       - name: Build kernel
         run: |
+          export TERM=xterm
+          export CROSS_COMPILE=$PWD/toolchains/arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-
+          export PATH=$PWD/toolchains/clang-r383902/bin:$PATH
           ./build_kernel.sh
-
-      - name: Upload kernel image
-        uses: actions/upload-artifact@v4
-        with:
-          name: kernel-output
-          path: out/arch/arm64/boot/Image*
