@@ -40,7 +40,7 @@ OEM_UNLOCK_DEPENDENCY=true
 RAMDISK_ENABLE=true
 
 # do signing for rules
-SIGN_ENABLE=true
+SIGN_ENABLE=false
 
 defex-y := core/defex_common.o
 defex-y += core/defex_lsm.o
