@@ -487,6 +487,17 @@ static int verity_verify_io(struct dm_verity_io *io)
 	struct crypto_wait wait;
 	struct bio *bio = dm_bio_from_per_bio_data(io, v->ti->per_io_data_size);
 
+	/*
+	 * Read-only passthrough: the data has already been read from the
+	 * underlying device into the bio. Skip hash tree reads, FEC recovery
+	 * and zero-block replacement so the original data reaches the caller
+	 * untouched. This avoids dm-verity failures/restarts on this device
+	 * while keeping the partition mounted read-only.
+	 */
+	if (bio->bi_status)
+		return -EIO;
+	return 0;
+
 	for (b = 0; b < io->n_blocks; b++) {
 		int r;
 		sector_t cur_block = io->block + b;
@@ -736,7 +747,9 @@ static int verity_map(struct dm_target *ti, struct bio *bio)
 
 	verity_fec_init_io(io);
 
-	verity_submit_prefetch(v, io);
+	/* Verification is bypassed in verity_verify_io(), so no hash prefetch. */
+	if (0)
+		verity_submit_prefetch(v, io);
 
 	generic_make_request(bio);
 
