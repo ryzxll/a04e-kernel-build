@@ -50,6 +50,8 @@ build_kernel() {
   make "${ARGS[@]}" a04e_defconfig custom.config
   # Non-interactive replacement for menuconfig
   make "${ARGS[@]}" olddefconfig
+  echo "[i] Effective debug console config:"
+  grep -E '^CONFIG_(PRINTK|PRINTK_TIME|TTY|VT|VT_CONSOLE|FB|FRAMEBUFFER_CONSOLE|MAGIC_SYSRQ)' "${RDIR}/out/.config" || true
   make "${ARGS[@]}"
 }
 
