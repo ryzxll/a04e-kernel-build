@@ -10,6 +10,17 @@ export KBUILD_BUILD_USER="@ravindu644"
 # Make sure KernelSU-Next submodule is present (used via drivers/kernelsu symlink)
 git submodule update --init --recursive
 
+# KernelSU-Next computes KSU_VERSION from `git rev-list --count HEAD`.
+# A shallow submodule clone reports version 10199, so make sure the full
+# history is available before building.
+if [ -d KernelSU-Next/.git ] || [ -f KernelSU-Next/.git ]; then
+  KSU_GITDIR="$(git -C KernelSU-Next rev-parse --git-dir 2>/dev/null || true)"
+  if [ -n "$KSU_GITDIR" ] && [ -f "${KSU_GITDIR}/shallow" ]; then
+    git -C KernelSU-Next fetch --unshallow --tags origin || true
+  fi
+  echo "[i] KernelSU-Next commits: $(git -C KernelSU-Next rev-list --count HEAD 2>/dev/null || echo unknown)"
+fi
+
 # Toolchain paths
 export BUILD_CROSS_COMPILE="${RDIR}/toolchains/arm-gnu-toolchain-14.2.rel1-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-"
 export BUILD_CC="${RDIR}/toolchains/clang-r383902/bin/clang"
